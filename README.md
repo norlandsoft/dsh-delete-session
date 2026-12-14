@@ -10,6 +10,10 @@ git clone https://github.com/norlandsoft/dsh-delete-session.git
 
 在 DSH 的插件管理中将该目录安装为 bundle。安装后 Host 与 Client 两半会随 bundle 一起激活。
 
+## 兼容性
+
+面向 DSH 0.3+。路由鉴权使用 0.3 的声明式 `auth: 'required'`。
+
 ## 使用
 
 1. 打开侧边栏某个会话的 `...` 菜单。
@@ -34,7 +38,7 @@ git clone https://github.com/norlandsoft/dsh-delete-session.git
 
 ## 安全与一致性
 
-- 复用 Host 的 `/dsh-session-delete` 精确路由，并调用 `ctx.connection.requestRejection`，与 `/api` 使用同一套 Host/Origin 与浏览器会话准入。
+- 使用 Host 的 `/dsh-session-delete` 精确路由，并声明 `auth: 'required'`；Host/Origin 与浏览器会话准入由 DSH 0.3 的 WebServer/Connection 统一完成。
 - 运行中的会话先通过工作区注册表停止 turn、子代理、任务与定时任务，再取消并排空 Agent。
 - 附件按引用清扫：先读取待删日志收集引用，再扫描其余所有会话；只要有一个会话读取失败，就跳过附件删除，宁可留下也不误删共享文件。
 - 通过 `api-session/removed` 通知 Client 立即移除行；同时删除 Host 内存中的 Session/Agent 注册项，避免刷新后“复活”。
