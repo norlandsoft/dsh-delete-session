@@ -47,7 +47,7 @@ git clone https://github.com/norlandsoft/dsh-delete-session.git
 
 ## 文件
 
-- `server.js` — Host 半：路由、停止活动、清理日志/缓存/工作区/附件/溢出文件
+- `plugin.js` — Host 半：路由、停止活动、清理日志/缓存/工作区/附件/溢出文件
 - `client.js` — Client 半：菜单行、确认对话框、结果提示
 - `cordis.patch.yml` — Bundle patch
 - `locale/{zh,en}.json` — 插件标题、描述与界面文案

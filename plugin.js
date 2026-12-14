@@ -18,7 +18,6 @@ const SESSION_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,200}$/
 
 export const inject = [
   'webServer',
-  'connection',
   'sessionPersistence',
   'sessionQuery',
   'workspaceRegistry',
@@ -38,6 +37,7 @@ export function apply(ctx) {
       ctx.webServer.register({
         kind: 'exact',
         path: ROUTE,
+        auth: 'required',
         handler: (req, res) => handleRequest(ctx, req, res),
       }),
     'dsh-delete-session: route',
@@ -46,12 +46,22 @@ export function apply(ctx) {
 
 /** Answer one deletion request. */
 async function handleRequest(ctx, req, res) {
-  const rejection = ctx.connection.requestRejection(req)
-  if (rejection !== undefined) {
-    res.writeHead(rejection)
-    res.end(rejection === 401 ? 'unauthorized' : 'forbidden')
-    return
+  try {
+    await handleRequestInner(ctx, req, res)
+  } catch (error) {
+    ctx.logger.warn(`dsh-delete-session: request failed: ${String(error)}`)
+    if (res.headersSent) {
+      res.destroy?.()
+      return
+    }
+    sendJson(res, 500, {
+      ok: false,
+      message: error instanceof Error ? error.message : String(error),
+    })
   }
+}
+
+async function handleRequestInner(ctx, req, res) {
   if (req.method !== 'POST') {
     sendJson(res, 405, { ok: false, message: 'method not allowed' })
     return

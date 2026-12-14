@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: '@local/delete-session',
+  id: '@local/session-remove',
   factory(require) {
     const React = require('react')
     const { MenuItemButton } = require('@deepseek-ai/dsh-client-ui-primitives')
